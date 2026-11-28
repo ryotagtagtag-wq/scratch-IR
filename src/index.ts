@@ -1,6 +1,0 @@
-export { importSB3, exportSB3, extractAssets } from './codec/sb3.js'
-export { normalize } from './codec/normalize.js'
-export { buildProjectJSON } from './codec/build-project-json.js'
-export { toDSL, fromDSL } from './parser/index.js'
-export type { SB3Project } from './types/sb3-types.js'
-export type { IRProject, IRTarget, IRBlock } from './types/ir-types.js'
