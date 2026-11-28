@@ -1,0 +1,67 @@
+# scratch-IR
+
+Bidirectional compiler between Scratch `.sb3` projects and the indent-based `.dsb` intermediate representation (IR), designed for AI-friendly reading and editing of Scratch projects.
+
+## Install
+
+```bash
+npm install
+npm run build
+```
+
+## CLI
+
+```
+scratch-ir import <input.sb3> -o <output.dsb>
+scratch-ir export <input.dsb> -o <output.sb3>
+scratch-ir validate <file.dsb|file.sb3>
+```
+
+Examples:
+
+```bash
+# Scratch project -> editable IR text
+scratch-ir import project.sb3 -o project.dsb
+
+# Edit project.dsb, then back to a Scratch-runnable .sb3
+scratch-ir export project.dsb -o project2.sb3
+
+# Validate a file
+scratch-ir validate project.dsb
+```
+
+## `.dsb` format
+
+- Indentation (2 spaces) expresses block nesting.
+- Hat blocks are top-level; stack blocks follow indented under a hat or C-block.
+- C-blocks (`forever`, `repeat`, `if`, `if/else`, `repeat until`) close with `end`.
+- `else` switches an `if` to its second body.
+- Variable/list/myth-block references use `[名前 v]` Scratch-compatible form.
+
+```
+when green flag clicked
+  forever
+    move 10 steps
+    if <touching [edge v]?>
+      turn 15 degrees
+    end
+  end
+```
+
+## Scripts
+
+- `npm run build` — bundle with tsup
+- `npm run test` — run vitest
+- `npm run lint` — run eslint
+- `npm run typecheck` — run tsc --noEmit
+- `npm run dev` — tsup watch mode
+
+## Repository
+
+Types: `src/types/sb3-types.ts` (Scratch `project.json` schema + Zod validation), `src/types/ir-types.ts` (flat IR block graph).
+
+Parser: `src/parser/index.ts` (indent-based `.dsb` <-> IR), `src/parser/opcodes.ts` (opcode render/parse registry), `src/parser/format.ts` (shared helpers).
+
+Codecs: `src/codec/sb3.ts` (deterministic .sb3 ZIP import/export), `src/codec/normalize.ts` (SB3 -> flat IR), `src/codec/build-project-json.ts` (flat IR -> SB3 `project.json`).
+
+CLI: `src/cli/index.ts` (commander-based import/export/validate).
