@@ -4,10 +4,21 @@ Bidirectional compiler between Scratch `.sb3` projects and the indent-based `.ds
 
 ## Install
 
+### ローカル開発
 ```bash
 npm install
 npm run build
 ```
+
+### グローバルインストール（システムワイドで `scratch-ir` / `sr` コマンドを使う）
+```bash
+npm install -g scratch-ir
+# または GitHub から直接
+npm install -g github:ryotagtagtag-wq/scratch-ir
+```
+
+インストール後、`scratch-ir` または `sr` コマンドが使用可能になります。
+
 
 ## このスキルを Kilo に追加する
 
