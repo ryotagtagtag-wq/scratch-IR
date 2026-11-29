@@ -1,3 +1,8 @@
+---
+name: scratch-ir
+description: Scratch .sb3 プロジェクトとインデントベース DSL テキスト(.dsb) の間を双方向変換する scratch-ir CLI を操作するためのスキル
+---
+
 # scratch-ir スキル
 
 Scratch `.sb3` プロジェクトとインデントベース DSL テキスト(`.dsb`) の間を双方向変換する `scratch-ir` CLI を操作するためのスキルです。
