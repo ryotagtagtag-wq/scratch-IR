@@ -14,8 +14,7 @@ npm run build
 このスキルを自分の Kilo 環境に追加するには、以下を実行してください。
 
 ```bash
-npx skills add scratch-ir
-# またはリポジトリを直接指定
+# リポジトリを直接指定
 npx skills add ryotagtagtag-wq/scratch-ir
 ```
 
