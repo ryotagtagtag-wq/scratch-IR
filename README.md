@@ -15,6 +15,10 @@ npm run build
 scratch-ir import <input.sb3> -o <output.dsb>
 scratch-ir export <input.dsb> -o <output.sb3>
 scratch-ir validate <file.dsb|file.sb3>
+# または短縮コマンド sr
+sr import <input.sb3> -o <output.dsb>
+sr export <input.dsb> -o <output.sb3>
+sr validate <file.dsb|file.sb3>
 ```
 
 Examples:
