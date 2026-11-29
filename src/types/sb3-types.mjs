@@ -1,114 +1,6 @@
 // Scratch project.json types + Zod validation schemas
 import { z } from 'zod'
 
-export type SB3InputValue = string | number | boolean | SB3Block | SB3Block[] | null
-
-export interface SB3Block {
-  opcode: string
-  next: string | null
-  parent: string | null
-  inputs: Record<string, SB3Input>
-  fields: Record<string, SB3Field>
-  shadow: boolean
-  topLevel: boolean
-  x?: number
-  y?: number
-}
-
-export type SB3Input = [number, SB3InputValue]
-export type SB3Field = [string, string]
-
-export interface SB3Comment {
-  blockId: string | null
-  x: number
-  y: number
-  width: number
-  height: number
-  minimized: boolean
-  text: string
-}
-
-export interface SB3Costume {
-  name: string
-  bitmapResolution: number
-  dataFormat: string
-  assetId: string
-  md5ext: string
-  rotationCenterX: number
-  rotationCenterY: number
-}
-
-export interface SB3Sound {
-  name: string
-  dataFormat: string
-  assetId: string
-  md5ext: string
-  rate: number
-  sampleCount: number
-}
-
-export interface SB3Monitor {
-  id: string
-  mode: string
-  opcode: string
-  params: Record<string, unknown>
-  spriteName: string | null
-  value: string | number
-  width: number
-  height: number
-  x: number
-  y: number
-  visible: boolean
-  sliderMin: number
-  sliderMax: number
-  isDiscrete: boolean
-}
-
-export interface SB3Extension {
-  name: string
-  version: string
-}
-
-export interface SB3Meta {
-  semver: string
-  vm: string
-  agent: string
-}
-
-export interface SB3Target {
-  name: string
-  variables: Record<string, [string, string]>
-  lists: Record<string, [string, string[]]>
-  broadcasts: Record<string, string>
-  blocks: Record<string, SB3Block>
-  comments: Record<string, SB3Comment>
-  costumes: SB3Costume[]
-  sounds: SB3Sound[]
-  currentCostume: number
-  volume: number
-  layerOrder: number
-  tempo: number
-  videoTransparency: number
-  videoState: string
-  textToSpeechLanguage: string | null
-  x: number
-  y: number
-  size: number
-  direction: number
-  draggable: boolean
-  rotationStyle: string
-  visible: boolean
-}
-
-export interface SB3Project {
-  targets: SB3Target[]
-  monitors: SB3Monitor[]
-  extensions: SB3Extension[]
-  meta: SB3Meta
-}
-
-// ---------- Zod schemas ----------
-
 const SB3FieldSchema = z.tuple([z.string(), z.string()])
 
 const SB3InputValueSchema = z.lazy(() =>
@@ -117,15 +9,15 @@ const SB3InputValueSchema = z.lazy(() =>
     z.number(),
     z.boolean(),
     z.null(),
-    SB3BlockSchema,
-    z.array(SB3BlockSchema),
+    z.object({}),
+    z.array(z.object({})),
     z.array(z.unknown())
   ])
-) as unknown as z.ZodType<SB3InputValue>
+)
 
 const SB3InputSchema = z.tuple([z.number(), SB3InputValueSchema])
 
-const SB3BlockSchema: z.ZodType<SB3Block> = z.object({
+const SB3BlockSchema = z.object({
   opcode: z.string(),
   next: z.union([z.string(), z.null()]),
   parent: z.union([z.string(), z.null()]),
@@ -216,8 +108,8 @@ export const SB3ProjectSchema = z.object({
 })
 
 export function validateSB3Project(
-  data: unknown
-): { success: true; data: SB3Project } | { success: false; errors: z.ZodError } {
+  data
+) {
   const result = SB3ProjectSchema.safeParse(data)
   if (result.success) {
     return { success: true, data: result.data }
