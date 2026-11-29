@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest'
-import { importSB3, exportSB3 } from '../src/codec/sb3.js'
-import { normalize } from '../src/codec/normalize.js'
-import { buildProjectJSON } from '../src/codec/build-project-json.js'
-import { toDSL, fromDSL } from '../src/parser/index.js'
+import { importSB3, exportSB3 } from '../src/codec/sb3.mjs'
+import { normalize } from '../src/codec/normalize.mjs'
+import { buildProjectJSON } from '../src/codec/build-project-json.mjs'
+import { toDSL, fromDSL } from '../src/parser/index.mjs'
 import JSZip from '@turbowarp/jszip'
 
-function sb3Target(blocks: Record<string, any>, name = 'Sprite1'): any {
+function sb3Target(blocks, name = 'Sprite1') {
   return {
     name, variables: {}, lists: {}, broadcasts: {}, blocks,
     comments: {},
@@ -16,17 +16,17 @@ function sb3Target(blocks: Record<string, any>, name = 'Sprite1'): any {
   }
 }
 
-function block(opcode: string, next: string | null = null, parent: string | null = null, inputs: any = {}, fields: any = {}, topLevel = false): any {
+function block(opcode, next = null, parent = null, inputs = {}, fields = {}, topLevel = false) {
   return { opcode, next, parent, inputs, fields, shadow: false, topLevel, x: 0, y: 0 }
 }
 
-function makeSb3Buffer(project: any): Promise<Buffer> {
+function makeSb3Buffer(project) {
   const zip = new JSZip()
   zip.file('project.json', JSON.stringify(project))
-  return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }) as Promise<Buffer>
+  return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
 }
 
-async function roundTripDSL(blocks: Record<string, any>): Promise<string> {
+async function roundTripDSL(blocks) {
   const project = { targets: [sb3Target(blocks)], monitors: [], extensions: [], meta: { semver: '3.0.0', vm: '0.2.0', agent: 'Scratch 3.0' } }
   const buf = await makeSb3Buffer(project)
   const { project: p1 } = await importSB3(buf)
@@ -39,12 +39,12 @@ async function roundTripDSL(blocks: Record<string, any>): Promise<string> {
   const { project: p2 } = await importSB3(buf2)
   const ir3 = normalize(p2)
   const dsb3 = toDSL(ir3)
-  return { dsb1, dsb2, dsb3 } as any
+  return { dsb1, dsb2, dsb3 }
 }
 
 describe('round-trip', () => {
   it('simple motion script round-trips', async () => {
-    const blocks: Record<string, any> = {
+    const blocks = {
       b1: block('event_whenflagclicked', 'b2', null, {}, {}, true),
       b2: block('motion_movesteps', null, 'b1', { STEPS: [1, 10] })
     }
@@ -53,7 +53,7 @@ describe('round-trip', () => {
   })
 
   it('forever with nested move round-trips', async () => {
-    const blocks: Record<string, any> = {
+    const blocks = {
       b1: block('event_whenflagclicked', 'b2', null, {}, {}, true),
       b2: block('control_forever', null, 'b1', { SUBSTACK: [2, 'b3'] }),
       b3: block('motion_movesteps', null, 'b2', { STEPS: [1, 10] })
@@ -63,7 +63,7 @@ describe('round-trip', () => {
   })
 
   it('if with touching condition round-trips', async () => {
-    const blocks: Record<string, any> = {
+    const blocks = {
       b1: block('event_whenflagclicked', 'b2', null, {}, {}, true),
       b2: block('control_if', null, 'b1', { CONDITION: [2, 'b3'], SUBSTACK: [2, 'b4'] }),
       b3: block('sensing_touchingobject', null, 'b2', {}, { TOUCHINGOBJECT: ['TOUCHINGOBJECT', 'edge'] }),
@@ -74,7 +74,7 @@ describe('round-trip', () => {
   })
 
   it('if_else round-trips', async () => {
-    const blocks: Record<string, any> = {
+    const blocks = {
       b1: block('event_whenflagclicked', 'b2', null, {}, {}, true),
       b2: block('control_if_else', null, 'b1', { CONDITION: [2, 'b3'], SUBSTACK: [2, 'b4'], SUBSTACK2: [2, 'b5'] }),
       b3: block('sensing_touchingobject', null, 'b2', {}, { TOUCHINGOBJECT: ['TOUCHINGOBJECT', 'edge'] }),
@@ -86,7 +86,7 @@ describe('round-trip', () => {
   })
 
   it('toDSL/fromDSL text round-trips deterministically', async () => {
-    const blocks: Record<string, any> = {
+    const blocks = {
       b1: block('event_whenflagclicked', 'b2', null, {}, {}, true),
       b2: block('control_repeat', null, 'b1', { TIMES: [1, 10], SUBSTACK: [2, 'b3'] }),
       b3: block('looks_say', null, 'b2', { MESSAGE: [1, 'hello'] })

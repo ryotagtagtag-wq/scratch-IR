@@ -4,9 +4,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-echo "==> scratch-ir をビルドします..."
-cd "${REPO_ROOT}"
-npm run build
+echo "==> scratch-ir をインストールします..."
 
 TARGET="/usr/local/bin/scratch-ir"
 
@@ -16,8 +14,8 @@ if [[ -e "${TARGET}" || -L "${TARGET}" ]]; then
 fi
 
 echo "==> ${TARGET} へシンボリックリンクを作成します..."
-sudo ln -s "${REPO_ROOT}/bin/scratch-ir.sh" "${TARGET}"
-sudo chmod +x "${REPO_ROOT}/bin/scratch-ir.sh"
+sudo ln -s "${REPO_ROOT}/src/cli/index.mjs" "${TARGET}"
+sudo chmod +x "${REPO_ROOT}/src/cli/index.mjs"
 
 SR_TARGET="/usr/local/bin/sr"
 if [[ -e "${SR_TARGET}" || -L "${SR_TARGET}" ]]; then
@@ -26,8 +24,8 @@ if [[ -e "${SR_TARGET}" || -L "${SR_TARGET}" ]]; then
 fi
 
 echo "==> ${SR_TARGET} へシンボリックリンクを作成します..."
-sudo ln -s "${REPO_ROOT}/bin/scratch-ir.sh" "${SR_TARGET}"
-sudo chmod +x "${REPO_ROOT}/bin/scratch-ir.sh"
+sudo ln -s "${REPO_ROOT}/src/cli/index.mjs" "${SR_TARGET}"
+sudo chmod +x "${REPO_ROOT}/src/cli/index.mjs"
 
 echo "==> インストール完了: scratch-ir / sr コマンドが使用可能になりました"
 echo "    使い方: scratch-ir import project.sb3 -o out.dsb"

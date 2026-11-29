@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { importSB3, exportSB3 } from '../src/codec/sb3.js'
-import { normalize } from '../src/codec/normalize.js'
-import { toDSL, fromDSL } from '../src/parser/index.js'
-import { buildProjectJSON } from '../src/codec/build-project-json.js'
-import { validateSB3Project } from '../src/types/sb3-types.js'
+import { importSB3, exportSB3 } from '../src/codec/sb3.mjs'
+import { normalize } from '../src/codec/normalize.mjs'
+import { toDSL, fromDSL } from '../src/parser/index.mjs'
+import { buildProjectJSON } from '../src/codec/build-project-json.mjs'
+import { validateSB3Project } from '../src/types/sb3-types.mjs'
 import JSZip from '@turbowarp/jszip'
 import * as fs from 'node:fs'
 
@@ -27,7 +27,6 @@ describe('real sb3 pipeline', () => {
     expect(result2.success).toBe(true)
     if (!result2.success) throw result2.errors
 
-    // Re-imported project must retain at least one script per sprite that had scripts
     for (let i = 0; i < p1.targets.length; i++) {
       const n1 = Object.keys(p1.targets[i].blocks).length
       const n2 = Object.keys(p2.targets[i]?.blocks ?? {}).length
@@ -36,7 +35,7 @@ describe('real sb3 pipeline', () => {
   })
 
   it('dsb text is stable under parse + render for supported opcodes', async () => {
-    const blocks: Record<string, any> = {
+    const blocks = {
       b1: { opcode: 'event_whenflagclicked', next: 'b2', parent: null, inputs: {}, fields: {}, shadow: false, topLevel: true, x: 0, y: 0 },
       b2: { opcode: 'control_if_else', next: null, parent: 'b1', inputs: { CONDITION: [2, 'b3'], SUBSTACK: [2, 'b4'], SUBSTACK2: [2, 'b5'] }, fields: {}, shadow: false, topLevel: false, x: 0, y: 0 },
       b3: { opcode: 'sensing_touchingobject', next: null, parent: 'b2', inputs: {}, fields: { TOUCHINGOBJECT: ['TOUCHINGOBJECT', 'edge'] }, shadow: false, topLevel: false, x: 0, y: 0 },
