@@ -1,8 +1,10 @@
 // Scratch project.json types + Zod validation schemas
 import { z } from 'zod'
 
-const SB3FieldSchema = z.tuple([z.string(), z.string()])
+// フィールド値: [キー, 値] またはそれ以上の要素、null も許容
+const SB3FieldSchema = z.array(z.any())
 
+// 入力値: 文字列/数値/真偽値/null/ブロックオブジェクト/配列
 const SB3InputValueSchema = z.lazy(() =>
   z.union([
     z.string(),
@@ -11,11 +13,11 @@ const SB3InputValueSchema = z.lazy(() =>
     z.null(),
     z.object({}),
     z.array(z.object({})),
-    z.array(z.unknown())
+    z.array(z.any())
   ])
 )
 
-const SB3InputSchema = z.tuple([z.number(), SB3InputValueSchema])
+const SB3InputSchema = z.array(z.any())
 
 const SB3BlockSchema = z.object({
   opcode: z.string(),
@@ -33,8 +35,8 @@ export const SB3ProjectSchema = z.object({
   targets: z.array(
     z.object({
       name: z.string(),
-      variables: z.record(z.tuple([z.string(), z.string()])),
-      lists: z.record(z.tuple([z.string(), z.array(z.string())])),
+      variables: z.record(z.array(z.any())),
+      lists: z.record(z.array(z.any())),
       broadcasts: z.record(z.string()),
       blocks: z.record(SB3BlockSchema),
       comments: z.record(
@@ -51,7 +53,7 @@ export const SB3ProjectSchema = z.object({
       costumes: z.array(
         z.object({
           name: z.string(),
-          bitmapResolution: z.number(),
+          bitmapResolution: z.number().optional(),
           dataFormat: z.string(),
           assetId: z.string(),
           md5ext: z.string(),
@@ -72,17 +74,17 @@ export const SB3ProjectSchema = z.object({
       currentCostume: z.number(),
       volume: z.number(),
       layerOrder: z.number(),
-      tempo: z.number(),
-      videoTransparency: z.number(),
-      videoState: z.string(),
-      textToSpeechLanguage: z.union([z.string(), z.null()]),
-      x: z.number(),
-      y: z.number(),
-      size: z.number(),
-      direction: z.number(),
-      draggable: z.boolean(),
-      rotationStyle: z.string(),
-      visible: z.boolean()
+      tempo: z.number().optional(),
+      videoTransparency: z.number().optional(),
+      videoState: z.string().optional(),
+      textToSpeechLanguage: z.union([z.string(), z.null()]).optional(),
+      x: z.number().optional(),
+      y: z.number().optional(),
+      size: z.number().optional(),
+      direction: z.number().optional(),
+      draggable: z.boolean().optional(),
+      rotationStyle: z.string().optional(),
+      visible: z.boolean().optional()
     })
   ),
   monitors: z.array(
@@ -92,15 +94,15 @@ export const SB3ProjectSchema = z.object({
       opcode: z.string(),
       params: z.record(z.unknown()),
       spriteName: z.union([z.string(), z.null()]),
-      value: z.union([z.string(), z.number()]),
+      value: z.any(),
       width: z.number(),
       height: z.number(),
       x: z.number(),
       y: z.number(),
       visible: z.boolean(),
-      sliderMin: z.number(),
-      sliderMax: z.number(),
-      isDiscrete: z.boolean()
+      sliderMin: z.number().optional(),
+      sliderMax: z.number().optional(),
+      isDiscrete: z.boolean().optional()
     })
   ),
   extensions: z.array(z.object({ name: z.string(), version: z.string() })),
