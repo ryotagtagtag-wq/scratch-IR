@@ -1,6 +1,6 @@
 {
   "name": "scratch-ir",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Bidirectional compiler between Scratch `.sb3` projects and the indent-based `.dsb` intermediate representation (IR), designed for AI-friendly reading and editing of Scratch projects.",
   "type": "module",
   "main": "./src/index.mjs",
